@@ -362,7 +362,8 @@ if ABL:
         fh.write(f"$2{{\\times}}20$, 256 coll. & {k3.mean() - DT:+.4f} ({abs(k3.mean() - DT) / sd:.2f}) & {C['C3']['pt']['bias']:+.4f}\\\\\n")
         for v, lab in (("H40", "$2{\\times}40$, 256 coll."), ("col1024", "$2{\\times}20$, 1024 coll.")):
             a = ABL[v]
-            fh.write(f"{lab} & {a['bias']:+.4f} ({abs(a['bias']) / sd:.2f}) & {a['point_bias']:+.4f}\\\\\n")
+            pb_ = 0.0 if abs(a['point_bias']) < 5e-5 else a['point_bias']
+            fh.write(f"{lab} & {a['bias']:+.4f} ({abs(a['bias']) / sd:.2f}) & {pb_:+.4f}\\\\\n")
         fh.write(f"\\midrule\nStd.\\ error of a bias & \\multicolumn{{2}}{{c}}{{$\\approx${k3.std(ddof=1) / np.sqrt(len(k3)):.4f}}}\\\\\n\\bottomrule\n\\end{{tabular}}\n")
 
 # ======================================================================= calibration at several levels (R1.5)
@@ -395,7 +396,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False})
+plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
+                     "pdf.fonttype": 42, "ps.fonttype": 42, "font.family": "DejaVu Sans"})  # TrueType: IEEE PDF eXpress rejects Type 3
 INK, MUTED, BAD, GOOD = "#222222", "#888888", "#c0392b", "#2f6f9f"
 
 # Fig 1: coverage (with Wilson CI) and width ratio, problems A and C
@@ -403,7 +405,7 @@ panels = [("A, $\\sigma{=}0.05$", A["H"]), ("A, $\\sigma{=}0.10$", A["N"])] + [(
 labels = {"classical_wald": "Classical Wald", "cl": "Classical Wald", "deep_ens8": "Deep ens. 8", "deep8": "Deep ens. 8",
           "pairs_boot8": "Pairs boot. 8", "pairs8": "Pairs boot. 8", "pairs_boot32": "Pairs boot. 32",
           "resid_boot32": "Resid. boot. 32", "lap1m": "Laplace marg. $w_p{=}1$", "contc": "Cont. + Lap. cond.", "contm": "Cont. + Lap. marg."}
-fig, axes = plt.subplots(2, len(panels), figsize=(7.16, 3.6), sharey="row")
+fig, axes = plt.subplots(2, len(panels), figsize=(7.16, 4.0), sharey="row")
 for j, (title, d) in enumerate(panels):
     keys = [k for k in labels if k in d and isinstance(d[k], dict) and "cov" in d[k]]
     y = np.arange(len(keys))
@@ -416,13 +418,13 @@ for j, (title, d) in enumerate(panels):
     axes[1, j].axhline(1.0, ls="--", lw=0.8, color=INK); axes[1, j].set_yscale("log")
     for ax in axes[:, j]:
         ax.set_xticks(y); ax.set_xticklabels([])
-    axes[1, j].set_xticklabels([labels[k] for k in keys], rotation=60, ha="right", fontsize=6.5)
+    axes[1, j].set_xticklabels([labels[k] for k in keys], rotation=60, ha="right", fontsize=7.5)
 axes[0, 0].set_ylabel("Coverage of truth"); axes[1, 0].set_ylabel("Width / classical width")
 axes[0, 0].set_ylim(-0.05, 1.05)
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_coverage.pdf")); fig.savefig(os.path.join(RES, "fig_coverage.png"), dpi=200)
 
 # Fig 2: mechanisms: (a) residual RMS; (b) data RMS vs k_hat for cold-start w_p=100
-fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.9))
+fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.2))
 fitsH = jl("H_point_fits.jsonl")
 import pinn
 pres = []
@@ -431,7 +433,7 @@ for rec in fitsH:
     _, e = pinn.InverseProblem(xo, yo).parts(ph_); pres.append(np.sqrt(np.mean(e ** 2)))
 clr = list(json.load(open(os.path.join(RES, "classical_resrms_H.json"))).values())
 ax[0].hist(clr, bins=15, alpha=0.7, color=MUTED, label="classical"); ax[0].hist(pres, bins=15, alpha=0.8, color=BAD, label="PINN")
-ax[0].axvline(0.05, ls=":", color=INK); ax[0].set_xlabel("residual RMS"); ax[0].legend(frameon=False, fontsize=6); ax[0].set_title("(a)")
+ax[0].axvline(0.05, ls=":", color=INK); ax[0].set_xlabel("residual RMS"); ax[0].legend(frameon=False, fontsize=7.5); ax[0].set_title("(a)")
 if len(ph):
     bad = ph.data_rms > 0.2
     ax[1].scatter(ph.k_hat[~bad], ph.data_rms[~bad], s=6, color=GOOD)
@@ -441,7 +443,7 @@ if len(ph):
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_mechanisms.pdf"))
 
 # Fig 3: coverage of the continuation + marginal Laplace interval vs eigenvalue cutoff
-fig, ax = plt.subplots(figsize=(3.5, 1.9))
+fig, ax = plt.subplots(figsize=(3.5, 2.4))
 series = [("A, $\\sigma{=}0.05$", A["H"].get("tau_cov")), ("A, $\\sigma{=}0.10$", A["N"].get("tau_cov"))]
 series += [(f"C, ${m}{{\\times}}{m}$", C[c]["tau_cov"]) for c, m in (("C3", 3), ("C6", 6)) if c in C]
 mk = ["o", "s", "^", "v", "D", "x"]
@@ -449,6 +451,6 @@ for i, (lab, cv) in enumerate(series):
     if cv:
         ax.plot(TAUS, cv, marker=mk[i % len(mk)], ms=3, lw=1, label=lab)
 ax.set_xscale("log"); ax.invert_xaxis(); ax.axhline(0.95, ls="--", lw=0.8, color=INK)
-ax.set_xlabel("eigenvalue cutoff $\\tau$ (relative)"); ax.set_ylabel("coverage"); ax.legend(frameon=False, fontsize=5.5, ncol=2)
+ax.set_xlabel("eigenvalue cutoff $\\tau$ (relative)"); ax.set_ylabel("coverage"); ax.legend(frameon=False, fontsize=7.5, ncol=2)
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_tau.pdf"))
 print(f"{len(M)} macros; tables and figures written to {PAP}")
