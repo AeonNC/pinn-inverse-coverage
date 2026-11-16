@@ -366,6 +366,36 @@ if ABL:
             fh.write(f"{lab} & {a['bias']:+.4f} ({abs(a['bias']) / sd:.2f}) & {pb_:+.4f}\\\\\n")
         fh.write(f"\\midrule\nStd.\\ error of a bias & \\multicolumn{{2}}{{c}}{{$\\approx${k3.std(ddof=1) / np.sqrt(len(k3)):.4f}}}\\\\\n\\bottomrule\n\\end{{tabular}}\n")
 
+
+# ======================================================================= point-estimate table (added for 6-page version)
+pt_rows = []
+for c, lab in (("H", "A, $\\sigma{=}0.05$"), ("N", "A, $\\sigma{=}0.10$")):
+    df = pd.read_csv(os.path.join(RES, f"{c}_rows.csv"))
+    names = [("classical_wald", "Classical LS"), ("pinn_point", "PINN ($w_p{=}1$)"), ("pinn_sigma_aware", "PINN ($w_d{=}1/\\sigma^2$)"),
+             ("pairs_boot8", "Pairs boot.\\ mean ($M{=}8$)"), ("resid_boot32", "Resid.\\ boot.\\ mean ($M{=}32$)")]
+    for key, nm in names:
+        x = df[df.method == key].k_hat
+        if len(x):
+            pt_rows.append((lab, nm, float(np.sqrt(np.mean((x - K) ** 2))), float(x.mean() - K)))
+    if "L" in A[c]:
+        kc_ = np.array([r["cont"]["k"] for r in A[c]["L"]])
+        pt_rows.append((lab, "PINN, continuation", float(np.sqrt(np.mean((kc_ - K) ** 2))), float(kc_.mean() - K)))
+for c, m in (("C3", 3), ("C6", 6)):
+    if c in C:
+        rs = C[c]["rs"]; lab = f"C, ${m}{{\\times}}{m}$"
+        for nm, v in (("Classical LS", [r["cl_D"] for r in rs]), ("PINN ($w_p{=}1$)", [r["point"] for r in rs]),
+                      ("PINN, continuation", [r["cont"]["k"] for r in rs]), ("Pairs boot.\\ mean ($M{=}8$)", [r["pairs8"][0] for r in rs])):
+            v = np.asarray(v); pt_rows.append((lab, nm, float(np.sqrt(np.mean((v - DT) ** 2))), float(v.mean() - DT)))
+with open(os.path.join(PAP, "tab_point.tex"), "w") as fh:
+    fh.write("\\begin{tabular}{llcc}\n\\toprule\nSetting & Estimator & RMSE & Bias\\\\\n\\midrule\n")
+    prev = None
+    for lab, nm, rmse, bias in pt_rows:
+        if prev is not None and lab != prev:
+            fh.write("\\addlinespace\n")
+        b_ = 0.0 if abs(bias) < 5e-5 else bias
+        fh.write(f"{lab if lab != prev else ''} & {nm} & {rmse:.4f} & {b_:+.4f}\\\\\n"); prev = lab
+    fh.write("\\bottomrule\n\\end{tabular}\n")
+
 # ======================================================================= calibration at several levels (R1.5)
 LEVELS = [0.68, 0.90, 0.95, 0.99]
 cal_rows = []
@@ -453,4 +483,24 @@ for i, (lab, cv) in enumerate(series):
 ax.set_xscale("log"); ax.invert_xaxis(); ax.axhline(0.95, ls="--", lw=0.8, color=INK)
 ax.set_xlabel("eigenvalue cutoff $\\tau$ (relative)"); ax.set_ylabel("coverage"); ax.legend(frameon=False, fontsize=7.5, ncol=2)
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_tau.pdf"))
+
+# Fig 4: (a) Problem B ensemble members in the (a, b) plane; (b) tolerance sweep
+fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.2))
+rsB = jl("bc_B8.jsonl")
+if rsB:
+    raw = np.array([m for r in rsB for m in r["deep8"]["raw"]])
+    ax[0].scatter(raw[:, 0], raw[:, 1], s=4, color=BAD, alpha=0.5, label="ensemble members")
+    gg = np.linspace(0, 1.5, 10); ax[0].plot(gg, 1.5 - gg, ls="--", lw=0.8, color=INK, label="$a+b=1.5$")
+    ax[0].plot([0.5], [1.0], marker="*", ms=8, color=GOOD, ls="none", label="truth")
+    ax[0].set_xlabel("$\\hat a$"); ax[0].set_ylabel("$\\hat b$"); ax[0].set_title("(a)"); ax[0].legend(frameon=False, fontsize=7, loc="upper right")
+if tol:
+    wcl = A["H"]["classical_wald"]["width"]
+    labs = [("loose", "$10^{-5}$"), ("mid", "$10^{-8}$"), ("tight", "$10^{-11}$")]
+    ww = [np.median([r[n][2] - r[n][1] for r in tol]) for n, _ in labs]
+    ax[1].bar(range(3), ww, color=BAD, width=0.6); ax[1].axhline(wcl, ls="--", lw=0.8, color=INK)
+    ax[1].text(0.0, wcl * 1.3, "classical width", fontsize=7)
+    ax[1].set_yscale("log"); ax[1].set_xticks(range(3)); ax[1].set_xticklabels([l for _, l in labs])
+    ax[1].set_xlabel("L-BFGS $g_\\mathrm{tol}$"); ax[1].set_ylabel("ensemble width"); ax[1].set_title("(b)")
+fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_extra.pdf"))
+
 print(f"{len(M)} macros; tables and figures written to {PAP}")
