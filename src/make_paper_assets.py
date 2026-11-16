@@ -454,7 +454,7 @@ axes[0, 0].set_ylim(-0.05, 1.05)
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_coverage.pdf")); fig.savefig(os.path.join(RES, "fig_coverage.png"), dpi=200)
 
 # Fig 2: mechanisms: (a) residual RMS; (b) data RMS vs k_hat for cold-start w_p=100
-fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.2))
+fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.0))
 fitsH = jl("H_point_fits.jsonl")
 import pinn
 pres = []
@@ -473,7 +473,7 @@ if len(ph):
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_mechanisms.pdf"))
 
 # Fig 3: coverage of the continuation + marginal Laplace interval vs eigenvalue cutoff
-fig, ax = plt.subplots(figsize=(3.5, 2.4))
+fig, ax = plt.subplots(figsize=(3.5, 2.2))
 series = [("A, $\\sigma{=}0.05$", A["H"].get("tau_cov")), ("A, $\\sigma{=}0.10$", A["N"].get("tau_cov"))]
 series += [(f"C, ${m}{{\\times}}{m}$", C[c]["tau_cov"]) for c, m in (("C3", 3), ("C6", 6)) if c in C]
 mk = ["o", "s", "^", "v", "D", "x"]
@@ -485,7 +485,7 @@ ax.set_xlabel("eigenvalue cutoff $\\tau$ (relative)"); ax.set_ylabel("coverage")
 fig.tight_layout(); fig.savefig(os.path.join(PAP, "fig_tau.pdf"))
 
 # Fig 4: (a) Problem B ensemble members in the (a, b) plane; (b) tolerance sweep
-fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.2))
+fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.0))
 rsB = jl("bc_B8.jsonl")
 if rsB:
     raw = np.array([m for r in rsB for m in r["deep8"]["raw"]])
