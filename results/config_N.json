@@ -1,0 +1,33 @@
+{
+ "seed": 20261115,
+ "cell": "N",
+ "id": 2,
+ "sigma": 0.1,
+ "n_obs": 8,
+ "R": 100,
+ "methods": [
+  "classical",
+  "point",
+  "pairs8",
+  "pairs32",
+  "resid32"
+ ],
+ "pinn": {
+  "H": 20,
+  "n_col": 100,
+  "adam_steps": 2000,
+  "lbfgs_iter": 2000,
+  "k_init": [
+   0.1,
+   1.5
+  ]
+ },
+ "classical": {
+  "ngrid": 401,
+  "k_grid": [
+   0.05,
+   2.9966999999999997,
+   80
+  ]
+ }
+}
