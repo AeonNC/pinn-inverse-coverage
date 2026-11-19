@@ -1,0 +1,42 @@
+\begin{tabular}{llccc}
+\toprule
+Setting & Interval & Coverage & IS & IS / IS$_\mathrm{cl}$\\
+\midrule
+A, $\sigma{=}0.05$ & Classical Wald & 0.98 & 0.0615 & 1.00\\
+ & Deep ensemble (8) & 0.00 & 0.495 & 8.05\\
+ & Pairs bootstrap (8) & 0.80 & 0.158 & 2.57\\
+ & Residual bootstrap (32) & 0.61 & 0.139 & 2.26\\
+ & Pairs bootstrap (32) & 0.88 & 0.194 & 3.16\\
+ & Laplace marg., $w_p{=}1$ & 0.99 & 0.114 & 1.85\\
+ & Cont. + Laplace cond. & 0.55 & 0.129 & 2.10\\
+ & Cont. + Laplace marg. & 0.98 & 0.0629 & 1.02\\
+\midrule
+A, $\sigma{=}0.10$ & Classical Wald & 0.93 & 0.151 & 1.00\\
+ & Pairs bootstrap (8) & 0.85 & 0.287 & 1.91\\
+ & Pairs bootstrap (32) & 0.94 & 0.234 & 1.55\\
+ & Residual bootstrap (32) & 0.58 & 0.329 & 2.19\\
+ & Laplace marg., $w_p{=}1$ & 0.99 & 0.207 & 1.37\\
+ & Cont. + Laplace cond. & 0.52 & 0.379 & 2.52\\
+ & Cont. + Laplace marg. & 0.91 & 0.15 & 1.00\\
+\midrule
+C, $3{\times}3$ & Classical Wald & 1.00 & 0.0177 & 1.00\\
+ & Deep ensemble (8) & 0.34 & 0.0618 & 3.48\\
+ & Pairs bootstrap (8) & 0.86 & 0.0269 & 1.51\\
+ & Cont. + Laplace cond. & 0.10 & 0.137 & 7.70\\
+ & Cont. + Laplace marg. & 0.86 & 0.0285 & 1.61\\
+\midrule
+C, $6{\times}6$ & Classical Wald & 1.00 & 0.00915 & 1.00\\
+ & Deep ensemble (8) & 0.34 & 0.0345 & 3.77\\
+ & Pairs bootstrap (8) & 0.92 & 0.0147 & 1.61\\
+ & Cont. + Laplace cond. & 0.04 & 0.107 & 11.64\\
+ & Cont. + Laplace marg. & 0.78 & 0.0329 & 3.59\\
+\midrule
+B ($a{+}b$), $n{=}8$ & Classical Wald & 0.98 & 0.21 & 1.00\\
+ & Deep ensemble (8) & 0.04 & 1.25 & 5.96\\
+ & Pairs bootstrap (8) & 0.84 & 0.265 & 1.26\\
+\midrule
+B ($a{+}b$), $n{=}32$ & Classical Wald & 1.00 & 0.0779 & 1.00\\
+ & Deep ensemble (8) & 0.06 & 0.506 & 6.51\\
+ & Pairs bootstrap (8) & 0.96 & 0.0867 & 1.11\\
+\bottomrule
+\end{tabular}

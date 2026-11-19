@@ -1,0 +1,14 @@
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{$3{\times}3$} & \multicolumn{2}{c}{$6{\times}6$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Coverage [CI] & W/W$_\mathrm{cl}$ & Coverage [CI] & W/W$_\mathrm{cl}$\\
+\midrule
+Classical Wald & 1.00 [0.93, 1.00] & 1.00 & 1.00 [0.93, 1.00] & 1.00\\
+Classical profile & 1.00 [0.93, 1.00] & 0.98 & 1.00 [0.93, 1.00] & 1.00\\
+Deep ensemble ($M{=}8$) & 0.34 [0.22, 0.48] & 0.36 & 0.34 [0.22, 0.48] & 0.14\\
+Pairs bootstrap ($M{=}8$) & 0.86 [0.74, 0.93] & 0.80 & 0.92 [0.81, 0.97] & 1.12\\
+Cont.\ + Laplace cond. & 0.10 [0.04, 0.21] & 0.04 & 0.04 [0.01, 0.13] & 0.03\\
+Cont.\ + Laplace marg. & 0.86 [0.74, 0.93] & 0.86 & 0.78 [0.65, 0.87] & 0.90\\
+\bottomrule
+\end{tabular}

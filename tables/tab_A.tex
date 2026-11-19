@@ -1,0 +1,18 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{$\sigma=0.05$} & \multicolumn{3}{c}{$\sigma=0.10$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Coverage [CI] & W/W$_\mathrm{cl}$ & s & Coverage [CI] & W/W$_\mathrm{cl}$ & s\\
+\midrule
+Classical Wald & 0.98 [0.93, 0.99] & 1.00 & 0.4 & 0.93 [0.86, 0.97] & 1.00 & 0.4\\
+Classical profile & 0.98 [0.93, 0.99] & 1.01 & 0.4 & 0.93 [0.86, 0.97] & 0.98 & 0.4\\
+Deep ensemble ($M{=}8$) & 0.00 [0.00, 0.04] & 9e-4 & 9.0 & -- & -- & --\\
+Pairs bootstrap ($M{=}8$) & 0.80 [0.71, 0.87] & 0.93 & 8.6 & 0.85 [0.77, 0.91] & 1.13 & 8.6\\
+Pairs bootstrap ($M{=}32$) & 0.88 [0.80, 0.93] & 1.38 & 35.3 & 0.94 [0.88, 0.97] & 1.41 & 35.3\\
+Residual bootstrap ($M{=}32$) & 0.61 [0.51, 0.70] & 0.43 & 23.1 & 0.58 [0.48, 0.67] & 0.48 & 23.1\\
+Laplace cond., $w_p{=}1$ & 0.99 [0.95, 1.00] & 1.58 & 1.5 & 0.99 [0.95, 1.00] & 1.64 & 1.5\\
+Laplace marg., $w_p{=}1$ & 0.99 [0.95, 1.00] & 1.78 & 1.5 & 0.99 [0.95, 1.00] & 1.87 & 1.5\\
+Cont.\ + Laplace cond. & 0.55 [0.45, 0.64] & 0.34 & 2.0 & 0.52 [0.42, 0.62] & 0.34 & 2.0\\
+Cont.\ + Laplace marg. & 0.98 [0.93, 0.99] & 1.05 & 2.0 & 0.91 [0.84, 0.95] & 1.03 & 2.0\\
+\bottomrule
+\end{tabular}
