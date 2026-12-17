@@ -25,7 +25,7 @@ SEED = 20261115
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 Z = 1.96
 CELLS = {"B8": (21, 8), "B32": (22, 32), "C3": (31, 3), "C6": (32, 6), "CA": (31, 3)}
-R = 50
+R = int(os.environ.get("RREP", 50))
 
 
 def rms(v):
