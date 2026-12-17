@@ -1,5 +1,6 @@
+import sys; from pathlib import Path; HERE = Path(__file__).resolve().parent
 import json,numpy as np
-exec(open('/tmp/work/an_ext.py').read().split("TAU=1e-8")[0])
+exec(open(HERE/'an_ext.py').read().split("TAU=1e-8")[0])
 def run(n_use):
     out={}
     for c in ('B8','B32'):
@@ -12,4 +13,4 @@ def run(n_use):
                 e=np.array([r[m][par] for r in rs]); d[f'{nm}, {lab}']=cov(e[:,1],e[:,2],t)
         out[c]=d
     return out
-json.dump(dict(first50=run(50),full=run(None)),open('/tmp/work/ext2.json','w'),indent=1)
+json.dump(dict(first50=run(50),full=run(None)),open(HERE/'ext2.json','w'),indent=1)

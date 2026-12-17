@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; HERE = Path(__file__).resolve().parent
 """Independent PyTorch re-implementation of the Problem A deep-ensemble and pairs-bootstrap checks.
 Same data (results/H_point_fits.jsonl: sigma=0.05, 8 sensors), same architecture family (2x20 tanh), hard BCs,
 w_p=1, 100 collocation points, Adam(2000)+L-BFGS(2000), k0~U[0.1,1.5]. Different code, different RNG, library autodiff/optimiser."""
@@ -41,8 +42,8 @@ def fit(xo,yo,w,seed):
 def ens(v):
     v=np.array(v); m,s=v.mean(),v.std(ddof=1); return m-1.96*s,m+1.96*s
 if __name__=="__main__":
-    R0,R1=int(sys.argv[1]),int(sys.argv[2]); out=open(f'/tmp/work/torchchk/pt_A_{R0}_{R1}.jsonl','a')
-    recs=[json.loads(l) for l in open('/tmp/work/repo/results/H_point_fits.jsonl')]
+    R0,R1=int(sys.argv[1]),int(sys.argv[2]); out=open(HERE/f'pt_A_{R0}_{R1}.jsonl','a')
+    recs=[json.loads(l) for l in open(HERE.parent/'results'/'H_point_fits.jsonl')]
     for rec in recs[R0:R1]:
         xo,yo=np.array(rec['xo']),np.array(rec['yo']); t=time.time()
         brng=np.random.default_rng(1000+rec['rep'])

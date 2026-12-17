@@ -1,6 +1,7 @@
+import sys; from pathlib import Path; HERE = Path(__file__).resolve().parent
 import json, sys, numpy as np
 from scipy import stats
-RES='/tmp/work/repo/results/'
+RES=str(HERE.parent/'results')+'/'
 def jl(n): return [json.loads(l) for l in open(RES+n)]
 def wilson(c,n,z=1.96):
     p=c/n; d=1+z*z/n; m=(p+z*z/(2*n))/d; h=z*np.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return max(0,m-h),min(1,m+h)
@@ -26,7 +27,7 @@ for c,m in (('C3',3),('C6',6)):
     for key,sk in (('cont_cond','se_cond'),('cont_marg',f'se_marg_{TAU:g}')):
         se=np.array([r['cont'][sk] for r in rs]); d[key]=cov(kc-q*se,kc+q*se,DT)
     out[c]=d
-json.dump(out,open('/tmp/work/ext_summary.json','w'),indent=1)
+json.dump(out,open(HERE/'ext_summary.json','w'),indent=1)
 for c,d in out.items():
     print(c)
     for k,v in d.items(): print(f"  {k:12s} R={v['R']} cov={v['cov']:.3f} [{v['lo']:.3f},{v['hi']:.3f}] w={v['w']:.4g}")
