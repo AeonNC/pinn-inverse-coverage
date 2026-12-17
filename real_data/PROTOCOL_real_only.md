@@ -38,8 +38,19 @@ sit at 1173/1328 keV in Dec 2014 and at 1156/1316 keV in May 2016 on the stored 
 Fixed energy windows then lose Compton continuum and peak counts at their edges as the lines move, which would fake a decline. Therefore:
 * Primary reduction for the NaI records = peak-tracked (nai/nai_reduce.js --mode track): the 1332.492 keV (Co-60) / 834.848 keV (Mn-54) line is located in every spectrum and
   the energy scale is rescaled by line/centroid before the windows are applied. Co-60 windows: ROI [1000,1400) keV, sideband [1400,1700) keV, k = 400/300 (width ratio); k = 0 and the
-  fixed-scale reduction are reported as sensitivity. (The earlier pre-registered ROI [1100,1400) sat on the Compton edge of the 1332 keV line, which moves with the gain; it was never used.)
+  fixed-scale reduction are reported as sensitivity. (The earlier planned ROI [1100,1400) sat on the Compton edge of the 1332 keV line, which moves with the gain; it was never used.)
 * Mn-54: the file used in the first manuscript version is the fixed-scale reduction. The tracked Mn-54 reduction is added as a post hoc sensitivity analysis (it was decided after the
   first Mn-54 result existed) and both are reported.
 * A new level (segment) is allowed whenever the stored calibration changes or a documented event (power outage, setting change) occurs. Segment boundaries come from file metadata and
   the data descriptor, never from the count rate.
+
+## Amendment 2 (17 Dec 2026, after the first-pass results were known)
+Three checks were added after an editor-style review. All are post hoc and none was registered with an outside body.
+* Raw-to-daily check for Tl-204 and Sr-90 (hashes in MANIFEST.json).
+* C-14 no-decay control and environmental regressions (c14_env_analysis.py). Windows and HAC rules as in the main analysis; the high-pass is a 30-day running median chosen by me.
+* Peak-area reduction of the NaI spectra (Gaussian line(s) + quadratic background, Neyman weights, three channel windows) replacing nothing: it is reported next to the ROI reductions.
+  Dead time: LiveTime/RealTime/DeadTime are recorded per spectrum, so the rate is counts per live second; the rate without live-time correction is reported as a sensitivity.
+  The main window of each line (Co-60 ch 690-960, Mn-54 ch 470-650) was chosen after test fits on the first day's summed spectrum only and before the full set was fitted; the other two windows were fixed at the same time and form the specification curve. Mn-54 day 336 had non-finite channels in the sum, handled as noted in nai/nai_peakfit.js.
+
+## Amendment 3 (17 Dec 2026, after the second-pass results were known)
+Five open items were worked, all post hoc: level-step fits redone on the peak-area series (segment_peak.py; steps kept only where the rate or line position shows one), PINN 60-day windows run on the peak-area series (window_pinn2.py co60_peak / mn54_peak, pinn_peak_compare.py), a what-if with an extra loss proportional to the MCA dead fraction (kappa_whatif.py), and one day-selection rule for all records as a sensitivity analysis (harmonised_days.py: keep days with at least 75% of the nominal intervals, 72 x 20 min for the GM tubes and 48 x 30 min for the NaI spectra). The main analysis keeps each record's own rule. No synthetic data were used.

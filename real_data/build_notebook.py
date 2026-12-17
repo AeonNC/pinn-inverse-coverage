@@ -108,6 +108,19 @@ md("""## 10. Analysis choices made after data were seen (forking paths)
 | 8 | Window lengths 60/120/180 d, grid anchored at the first day, 0.8 L rule | before windows were run | Section 6 checks the anchor |
 | 9 | Reference: DDEP primary, first-round values as sensitivity | decided after the editor review | first-round values for Tl-204 and Co-60 had no verified source |
 Nothing was registered with an outside body before the data were analysed; the words "pre-registered" must not be used.""")
+md("""## 11. Checks added in the second pass (17 Dec 2026)
+Raw-to-daily verification, C-14 no-decay control, environment regressions, peak-area reduction of the NaI spectra, recorded dead time and line-position gain. All from files in this folder; the peak-fit tables were made in a browser from the raw files (not stored).""")
+code("""print(open('RESULTS_c14_env.md').read()[:3500])""")
+code("""print(open('RESULTS_nai_peakfit.md').read())
+d = json.load(open('nai_peakfit.json'))
+for rec in ('co', 'mn'):
+    print(rec, {k: v for k, v in d[rec].items() if k not in ('fits', 'windows')})""")
+md("""Reading of Section 11: (i) the peak-area reduction does not remove the Co-60 discrepancy (+6.0 to +8.5% by window; +5.2% from the 1173 keV line alone and +12.0% from the 1332 keV line alone); (ii) for Mn-54 it gives +2.6 to +2.9% against +2.4% (tracked ROI) and +1.8% (fixed ROI); (iii) the recorded dead fraction is 1.9% (Co-60) and 9.2% (Mn-54) at the start, and leaving the live-time correction out moves Co-60 to +6.7% and Mn-54 to -4.0%; (iv) the fitted line positions show no step at the stored-calibration changes used as level-step events in Section 10 (rate steps +0.05 +- 0.03% Co-60 day 71, -0.02 +- 0.008% Mn-54 day 182.5), but Mn-54 shows a 1% centroid jump at day 154 that no header records; (v) the C-14 control, which should be flat, shows an apparent decay of 0.023 per year.""")
+md("""## 12. Third pass: the five open items (17 Dec 2026)
+(1) level steps on the peak-area series, (2) PINN windows on the peak-area series, (3-4) a dead-time / pile-up what-if, (5) one day-selection rule for every record (sensitivity only).""")
+code("""for f in ('segment_peak.json', 'kappa_whatif.json', 'harmonised_days.json', 'pinn_peak_compare.json'):
+    print(f); print(json.dumps(json.load(open(f)), indent=1)[:2500])""")
+md("""Reading of Section 12: (1) with the peak-area series the day-71 step moves Co-60 from +8.5% to +7.4% (not to +0.3%), and the Mn-54 steps give +2.0% to +2.3%, so the earlier +0.3% depended on the ROI reduction; (2) PINN 60-day windows on peak areas: the 95% bootstrap interval contains the reference in 0 of 9 Co-60 windows and 2 of 8 Mn-54 windows, deep-ensemble and conditional-Laplace intervals in none (reference sd added); (3) a loss proportional to the dead fraction would need kappa = -1.21 (Co-60) and -0.43 (Mn-54) to reach the reference, so dead time or pile-up does not explain Co-60 and the Mn-54 sign cannot be settled without an independent dead-time measurement; (4) one day rule (>= 75% of nominal intervals) changes Tl-204 -6.09% to -6.17%, Mn-54 +2.64% to +2.48%, Co-60 and Sr-90 not at all.""")
 code("""print('Notebook finished.')""")
 nb['cells'] = C; nb['metadata']['kernelspec'] = {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}
 nbf.write(nb, 'real_only_analysis.ipynb')

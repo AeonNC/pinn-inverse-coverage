@@ -35,5 +35,52 @@
   "sr90": "3c724b2f14024b391343c6efb29c7d1098118cbb8fbf3b3bef171c3b8c4171fa",
   "tl204": "66d371779b35b311b2d10eb66be70977e93e31bf12ba7c050d060c4833175d1c",
   "note": "raw hashes were computed in the browser at reduction time; raw files are not stored in the repo"
- }
+ },
+ "c14/daily_c14.txt": {
+  "sha256": "0f35a238903924b42e1f8b0bd1f980876b2e5ec0993a39d950621ca17a045ea6",
+  "bytes": 18482
+ },
+ "env/daily_env.txt": {
+  "sha256": "2f8bac7f0b26fa56c5a0b9c90cb28aca6d70b3a06659b1f4411284f00eb3aafe",
+  "bytes": 20203
+ },
+ "co60/daily_co60_peakfit.txt": {
+  "sha256": "18f1a1e9ad96f66a02ceb0c01a11869e0642bc4fbba6420cdd83f676417c3f26",
+  "bytes": 39780
+ },
+ "mn54/daily_mn54_peakfit.txt": {
+  "sha256": "66bb46136680db46e03c71a5c4b94daeea01ad3af10e326a7af85748057fe741",
+  "bytes": 43802
+ },
+ "nai/nai_peakfit.js": {
+  "sha256": "a4ab2d4c7131b9e80c018bb9f88e5140dbaa56ca7634efc04e0ad58bcf5e510e",
+  "bytes": 8486
+ },
+ "c14_env_analysis.py": {
+  "sha256": "65f9ceee17def886417967bcacde7cc6ffe3d7104bd21bfc7cf1c9d5b50e666f",
+  "bytes": 12155
+ },
+ "nai_peakfit_analysis.py": "5cd6f288a58ac2d619eacbf7ce14ff8367a84f33ee1e3cd9aeef194906ddb610",
+ "_verification_17Dec2026": {
+  "tl204_raw": "SHA-256 of the raw file read in the browser equals the hash listed by Mendeley (66d371779b...5d1c); raw -> 31,114 rows -> 440 days; output (trailing newline stripped) hash 1424ab465b9134b1a88db64f941c6ee576359ae8a704162892459d70abd28805 equals the committed file stripped the same way",
+  "sr90_raw": "raw hash equals the Mendeley listing (3c724b2f...71fa); 20,305 rows -> 284 days; output numerically identical to the committed file; with mean_time padded to 5 decimals its SHA-256 equals the committed file (e06e4e3a...eba521). gm_daily.js drops trailing zeros in mean_time for Tl-204 and does not pad; the Sr-90 file was written with padding",
+  "c14_raw_and_env_raw": "raw hashes read in the browser matched the Mendeley listing (C-14 c4fe0510...3e49, environment 07605e40...6102; only these abbreviations were kept in my notes, full values not recorded)",
+  "nai_spectra_note": "the Co-60 and Mn-54 raw spectra were read in browser memory only; their hashes were NOT recomputed in this pass (earlier hashes in _raw_inputs_recorded_earlier)",
+  "peakfit_tables": "hash of each compact table was checked against the browser copy after transcription (two single-character transcription errors were found and fixed by the check)"
+ },
+ "segment_peak.py": "ea94c3539b1cf8f52c8c4a173900ddbc0c023a615daed07cd5dd0dcdfc53909f",
+ "segment_peak.json": "1400f2318e0bc16c071ef0db3a12cb49c0ec7f41d7d1820c8827914a17d8fc69",
+ "kappa_whatif.py": "2cf232a833e760a732b41e1305896d89ed25af784bc56aa460d458d61404bb55",
+ "kappa_whatif.json": "bd4202bcacb11b59f8c2f9dc7fc388be4a196629b1f286b5bc36557b4a0c6b59",
+ "harmonised_days.py": "1b48347c01e970dbc1970e1b3ac742ad33c407650ada9be4b90f7b6cb59eb9aa",
+ "harmonised_days.json": "d1e73b06c260f1ef7230d8423007ae616b30017ef534dcf68098bbdffbc20246",
+ "pinn_peak_compare.py": "56f3427c24a63eea47f230363adf74e3f25ddb4f95cbdc4746ef287d75d96e26",
+ "pinn_peak_compare.json": "5395de98906498a731081b8aaa1a50f54883e1f41500e6bac5544580f0f9d3cd",
+ "window_pinn2_co60_peak_60.json": "a55d36c658ad5c7ae6bbd56bce7da0eb2caaab3c3938bcc1c1f09ebea9aba43e",
+ "window_pinn2_mn54_peak_60.json": "e1c2bfa7d5a0da046a3d0b6e43391910b6894b2db93f765887f17be5965b843e",
+ "windows.py": "93347e1d149676119f276f51164f44f59cbd1102a3ee0dc98c6b3fe743f6b054",
+ "windows2.py": "08b4a944fa588e0742d9d048887cec300ce20f3002133cbf238a08ddc2d61899",
+ "window_pinn2.py": "bea6d12bcbe31b3bfef74d4093fc39f36b18b693dd9679ca41a491af30f3780f",
+ "nai_peakfit.json": "65b2f2bc166de2999a4b1193f269265cae1d1772db0cd9b99d3a12d0e536b258",
+ "_third_pass_17Dec2026": "peak-area series registered in windows.records(extra=True); nai_peakfit_analysis.py year constant for Mn-54 changed to 365.25 (small differences, e.g. Mn-54 main +2.636% -> +2.638%)"
 }

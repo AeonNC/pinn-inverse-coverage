@@ -25,7 +25,7 @@ def wilson(k, n, z=1.96):
     return (float(c - h), float(c + h))
 
 
-def records():
+def records(extra=False):
     out = {}
     t, y, n, sd = TL.load(); out['tl204'] = (t, y, TL, TL.YEAR, TL.T0_DAY, EVENTS['tl204'])
     t, y, n, sd = SR.load(); out['sr90'] = (t, y, SR, SR.YEAR, 0.0, EVENTS['sr90'])
@@ -34,6 +34,13 @@ def records():
     if tm is not None: out['mn54_tracked'] = (tm[0], tm[1], MN, MN.YEAR, 0.0, EVENTS['mn54'])
     t, y, n, sd = CO.load(); out['co60_tracked'] = (t, y, CO, CO.YEAR, 0.0, EVENTS['co60'])
     t, y, n, sd = CO.load(str(HERE / 'co60' / 'daily_co60_fixed.txt')); out['co60_fixed'] = (t, y, CO, CO.YEAR, 0.0, EVENTS['co60'])
+    if extra:    # peak-area series of the NaI spectra (second pass); events: only those supported by the fitted line positions / rates
+        import numpy as _np
+        YEAR_ = CO.YEAR
+        r = _np.array([[float(v) for v in q.split(',')] for q in open(HERE / 'co60' / 'daily_co60_peakfit.txt').read().strip().split(';')])
+        out['co60_peak'] = (r[:, 3] / YEAR_, (r[:, 4] + r[:, 5]) / (1800.0 * r[:, 1]), CO, YEAR_, 0.0, [])
+        r = _np.array([[float(v) for v in q.split(',')] for q in open(HERE / 'mn54' / 'daily_mn54_peakfit.txt').read().strip().split(';')])
+        out['mn54_peak'] = (r[:, 4] / MN.YEAR, r[:, 5] / (1800.0 * r[:, 1]), MN, MN.YEAR, 0.0, [EVENTS['mn54'][0]])
     return out
 
 

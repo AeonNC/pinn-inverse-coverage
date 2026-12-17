@@ -12,7 +12,7 @@ import net, laplace as lp
 import windows as W, windows2 as W2
 
 def run(name, B=40, L=60):
-    R = W.records(); t, y, mod, year, t0, ev = R[name]; d = t * year + t0; first = d.min()
+    R = W.records(extra=True); t, y, mod, year, t0, ev = R[name]; d = t * year + t0; first = d.min()
     nwin = int((d.max() - first) // L) + 1; out = []; seed0 = zlib.crc32(name.encode())
     for w in range(nwin):
         m = (d >= first + w * L) & (d < first + (w + 1) * L)
