@@ -1,0 +1,97 @@
+"""Dependence-aware analysis of the real windows (Amendment 2 of PROTOCOL_real_only.md).
+Per window and for each full record: OLS (iid) Wald, Newey-West HAC sandwich, Prais-Winsten GLS-AR(1), residual moving-block bootstrap (percentile),
+all with the DDEP primary reference (sd propagated: se_tot^2 = se^2 + sd_ref^2) and the first-round reference as sensitivity.
+Endpoints: z = (lam_hat - lam_ref)/se_tot per window; coverage k/N is secondary (windows are dependent).
+Usage: python windows2.py   -> windows2.json, RESULTS2_real_only.md"""
+import sys, json, numpy as np
+from pathlib import Path
+from scipy import stats, optimize
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import windows as W
+REFS = json.load(open(HERE / 'refs.json'))
+KEY = {'tl204': 'tl204', 'sr90': 'sr90', 'mn54_fixed': 'mn54', 'mn54_tracked': 'mn54', 'co60_tracked': 'co60', 'co60_fixed': 'co60'}
+YEAR_OF = {'tl204': 365.25, 'sr90': 365.25, 'mn54': 365.25, 'co60': 365.24219878}
+
+def ref(rec, which):
+    r = REFS[KEY[rec]][which]; yr = YEAR_OF[KEY[rec]]
+    Ty, sy = (r['T_year'], r['sd_year']) if 'T_year' in r else (r['T_day'] / yr, r['sd_day'] / yr)
+    lam = np.log(2) / Ty; return lam, lam * sy / Ty
+
+def fitA(t, y, lam):
+    e = np.exp(-lam * t); return float(e @ y / (e @ e))
+
+def nls(t, y, lo=-0.5, hi=6.0):
+    sse = lambda l: float(np.sum((y - fitA(t, y, l) * np.exp(-l * t)) ** 2))
+    r = optimize.minimize_scalar(sse, bounds=(lo, hi), method='bounded', options={'xatol': 1e-12}); return r.x
+
+def jac(t, A, lam):
+    e = np.exp(-lam * t); return np.column_stack([e, -A * t * e])
+
+def hac_se(t, y, lam, bw):
+    A = fitA(t, y, lam); r = y - A * np.exp(-lam * t); J = jac(t, A, lam); n = len(y)
+    S = J * r[:, None]; Om = S.T @ S
+    for k in range(1, bw + 1):
+        w = 1 - k / (bw + 1); G = S[k:].T @ S[:-k]; Om += w * (G + G.T)
+    B = np.linalg.inv(J.T @ J); C = B @ Om @ B * n / (n - 2)
+    return float(np.sqrt(C[1, 1])), r
+
+def ar1_gls(t, y, lam0):
+    n = len(y); lam, A = lam0, fitA(t, y, lam0); rho = 0.0
+    for it in range(8):
+        r = y - A * np.exp(-lam * t); rho = float(np.clip(r[1:] @ r[:-1] / (r @ r), -0.995, 0.995))
+        def res(p):
+            m = p[0] * np.exp(-p[1] * t); e = y - m; out = np.empty(n)
+            out[0] = np.sqrt(1 - rho ** 2) * e[0]; out[1:] = e[1:] - rho * e[:-1]; return out
+        s = optimize.least_squares(res, [A, lam], method='lm'); A, lam = s.x
+    f = res([A, lam]); J = s.jac; s2 = float(f @ f) / (n - 3); C = np.linalg.inv(J.T @ J) * s2
+    return float(lam), float(np.sqrt(C[1, 1])), rho
+
+def block_boot(t, y, lam, bw, B, rng):
+    A = fitA(t, y, lam); fit = A * np.exp(-lam * t); r = y - fit; n = len(y); b = max(5, 2 * bw); out = []
+    nb = int(np.ceil(n / b))
+    for _ in range(B):
+        st = rng.integers(0, n - b + 1, nb); rr = np.concatenate([r[s:s + b] for s in st])[:n]
+        out.append(nls(t, fit + rr, lam - 0.5, lam + 0.5))
+    return np.percentile(out, [2.5, 97.5]), float(np.std(out, ddof=1))
+
+def one(t, y, rec, rng, B=200):
+    n = len(y); bw = max(1, int(np.floor(4 * (n / 100) ** (2 / 9)))); lam = nls(t, y)
+    A = fitA(t, y, lam); r = y - A * np.exp(-lam * t); J = jac(t, A, lam)
+    se_ols = float(np.sqrt(np.linalg.inv(J.T @ J)[1, 1] * (r @ r) / (n - 2)))
+    se_hac, _ = hac_se(t, y, lam, bw); lg, se_g, rho = ar1_gls(t, y, lam)
+    ci_bb, sd_bb = block_boot(t, y, lam, bw, B, rng); tq = stats.t.ppf(0.975, n - 2)
+    out = dict(n=n, lam=lam, se_ols=se_ols, se_hac=se_hac, bw=bw, lam_gls=lg, se_gls=se_g, rho_gls=rho, rho1=float(r[1:] @ r[:-1] / (r @ r)), bb=[float(ci_bb[0]), float(ci_bb[1])], sd_bb=sd_bb)
+    for which in ('primary', 'sens'):
+        l0, s0 = ref(rec, which)
+        d = {}
+        for nm, est, se in (('ols', lam, se_ols), ('hac', lam, se_hac), ('gls', lg, se_g)):
+            st = np.sqrt(se ** 2 + s0 ** 2); d[nm] = dict(z=float((est - l0) / st), cover=bool(abs(est - l0) <= tq * st))
+        d['bb'] = dict(z=float((lam - l0) / np.sqrt(sd_bb ** 2 + s0 ** 2)), cover=bool(ci_bb[0] - 1.96 * s0 <= l0 <= ci_bb[1] + 1.96 * s0))
+        d['lam_ref'] = l0; d['sd_ref'] = s0; out[which] = d
+    return out
+
+def main():
+    R = W.records(); res = {}
+    for ri, (name, (t, y, mod, year, t0, ev)) in enumerate(R.items()):
+        res[name] = {}; rng = np.random.default_rng(np.random.SeedSequence([20260101, ri]))
+        res[name]['full'] = [one(t, y, name, rng)]
+        d = t * year + t0; first = d.min()
+        for L in W.LS:
+            nwin = int((d.max() - first) // L) + 1; rows = []
+            for w in range(nwin):
+                m = (d >= first + w * L) & (d < first + (w + 1) * L)
+                if m.sum() < 0.8 * L: continue
+                o = one(t[m] - t[m].min(), y[m], name, rng); o['w'] = w; rows.append(o)
+            res[name][str(L)] = rows
+    json.dump(res, open(HERE / 'windows2.json', 'w'), indent=1)
+    lines = ['# Dependence-aware results on real records (generated by windows2.py)\n',
+             'Reference = DDEP/LNHB (refs.json) with its uncertainty added to the standard error. z = (lam_hat - lam_ref)/se_tot. k/N counts windows whose 95% interval contains the reference. Windows within a record are dependent and nested across L; read z, not k/N.\n',
+             '| record | span | N | median rho1 | median z OLS | median z HAC | median z GLS | median z block-boot | k/N OLS | k/N HAC | k/N GLS | k/N block-boot | HAC se / OLS se (median) |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for name, d in res.items():
+        for span in ('full', '60', '120', '180'):
+            rows = d[span]; n = len(rows); g = lambda m, k: np.median([r['primary'][m]['z'] for r in rows]) if k == 'z' else sum(r['primary'][m]['cover'] for r in rows)
+            lines.append(f"| {name} | {span} | {n} | {np.median([r['rho1'] for r in rows]):.2f} | " + ' | '.join(f"{g(m,'z'):.1f}" for m in ('ols', 'hac', 'gls', 'bb')) + ' | ' + ' | '.join(f"{g(m,'k')}/{n}" for m in ('ols', 'hac', 'gls', 'bb')) + f" | {np.median([r['se_hac']/r['se_ols'] for r in rows]):.2f} |")
+    open(HERE / 'RESULTS2_real_only.md', 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
+
+if __name__ == '__main__': main()

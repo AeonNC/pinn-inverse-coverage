@@ -1,0 +1,7 @@
+{
+ "_note": "Primary reference = DDEP/LNHB recommended values (one evaluator for all four nuclides, fetched 2026-12-17 from lnhb.fr tables, stored copies dated 2026-11-03 to 2026-12-16). 'sens' = values used in the first analysis round (sources for Tl 3.783(12) and Co 1925.23(27) NOT verified); Sr 28.91(3) y is a different evaluation from DDEP 28.80(7) y. Co-60 ENSDF/NIST 1925.28(14) d reported by a reviewer, not independently checked by me.",
+ "tl204": {"primary": {"T_year": 3.788, "sd_year": 0.015, "src": "DDEP/LNHB Tl-204 tables"}, "sens": {"T_year": 3.783, "sd_year": 0.012, "src": "first-round value, source unverified"}},
+ "sr90":  {"primary": {"T_year": 28.80, "sd_year": 0.07, "src": "DDEP/LNHB Sr-90 tables"}, "sens": {"T_year": 28.91, "sd_year": 0.03, "src": "first-round value (other evaluation)"}},
+ "mn54":  {"primary": {"T_day": 312.19, "sd_day": 0.03, "src": "DDEP/LNHB Mn-54 tables"}, "sens": {"T_day": 312.20, "sd_day": 0.20, "src": "first-round value, ENSDF Yang and Huo as cited earlier"}},
+ "co60":  {"primary": {"T_year": 5.2711, "sd_year": 0.0008, "src": "DDEP/LNHB Co-60 tables"}, "sens": {"T_day": 1925.28, "sd_day": 0.14, "src": "ENSDF/NIST SRM value as reported by the reviewer (unchecked)"}}
+}

@@ -1,0 +1,39 @@
+{
+ "co60/daily_co60_fixed.txt": {
+  "sha256": "302e5d465112f5c2ab8d9984f5a89b5f7e7b27e71538a17fcbc3a8de4c97e3f9",
+  "bytes": 24987
+ },
+ "co60/daily_co60_tracked.txt": {
+  "sha256": "9d767541771414fc3656236957da2d1787ef64a0bcb341f28ebd1ff501e91136",
+  "bytes": 24987
+ },
+ "mn54/daily_mn54.txt": {
+  "sha256": "4c633ac5f03d9c12a35b3165ebb0fb140e95fc09ad647f206f42325d8ebf73cf",
+  "bytes": 20160
+ },
+ "mn54/daily_mn54_tracked.txt": {
+  "sha256": "6a2e408ddadb770315d2eac0c150f6bc6d98ee6515f742f93b2b4c919cc0126b",
+  "bytes": 24321
+ },
+ "sr90/daily_sr90.txt": {
+  "sha256": "e06e4e3a0185996987c4838058a4049356b66aeb810e55a11d7ee21611eba521",
+  "bytes": 7159
+ },
+ "tl204/daily_raw.txt": {
+  "sha256": "c2d1d7bc5a8945cffb970c11d0ef614fcf850bf83d6b221703b320983b71c345",
+  "bytes": 13129
+ },
+ "nai/nai_reduce.js": {
+  "sha256": "b86151d4ad558da162ed39cd7141c3c32cfd9cfc017391d3682827bfee8478d3"
+ },
+ "gm_daily.js": {
+  "sha256": "7fd7cd58da46e96e4f9b896a16687a554c8da70bd38f1178ac081f84a117c939"
+ },
+ "_raw_inputs_recorded_earlier": {
+  "co60": "aef9aab28205835d1630815c336a175aa07c94075e74e18932728b095bf0873a",
+  "mn54": "7859032219a90d33dea3cd92af097cf3ba789dfa58af5f8c7ff3bd47c1e70aed",
+  "sr90": "3c724b2f14024b391343c6efb29c7d1098118cbb8fbf3b3bef171c3b8c4171fa",
+  "tl204": "66d371779b35b311b2d10eb66be70977e93e31bf12ba7c050d060c4833175d1c",
+  "note": "raw hashes were computed in the browser at reduction time; raw files are not stored in the repo"
+ }
+}

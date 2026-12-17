@@ -1,0 +1,4 @@
+# Real-data-only analysis (no synthetic data)
+Run from this folder: `jupyter nbconvert --to notebook --execute real_only_analysis.ipynb` (about 10 s; PINN window runs are read from saved JSON, set RERUN=True to regenerate, about 15 min on 2 cores).
+Files: PROTOCOL_real_only.md (design + amendments), refs.json (DDEP references), MANIFEST.json (SHA-256 of daily files), windows.py / windows2.py (windowed fits, dependence-aware intervals), segment_fit.py, deadtime_profile.py, window_pinn.py (first round, superseded), window_pinn2.py (rebuilt PINN columns), nai/nai_reduce.js and gm_daily.js (raw-to-daily reductions, run in a browser; raw files not stored), RESULTS_real_only.md (first round, superseded), RESULTS2_real_only.md.
+Known gaps: Tl-204/Sr-90 raw-to-daily scripts not verified against raw files; C-14 control, environmental covariates, dead-time measurement and two-line gain fit not done.
