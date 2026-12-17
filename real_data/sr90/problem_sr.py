@@ -1,8 +1,10 @@
 """Problem D (REAL data): Sr-90 Geiger-Mueller counts, u' = -lambda u, u(0)=c.
 Data: Goddard et al., Data in Brief 31 (2020) 105828, Mendeley Data DOI 10.17632/tfcc3jk869.1, CC BY 4.0,
-file GM_Tl-204_29Mar2015to27June2016.csv (SHA-256 66d37177...175d1c). Daily mean counts per 20-min interval.
+file GM_Sr-90_29Mar2015to7Jan2016.csv (540,012 bytes; SHA-256 3c724b2f14024b391343c6efb29c7d1098118cbb8fbf3b3bef171c3b8c4171fa).
+Daily mean counts per 20-min interval, aggregated into 24-h blocks from the first record (daily_sr90.txt); days with fewer than 36 valid intervals are dropped.
 Independent reference: T1/2 = 28.91(3) y (ENSDF, Basu & McCutchan, NDS 165, 1 (2020)); lambda_ref = ln2/T1/2 per year.
 """
+import os
 import numpy as np
 from scipy import stats
 from scipy.optimize import minimize_scalar, brentq
@@ -15,7 +17,8 @@ YEAR = 365.25
 T0_DAY = 0.0
 
 
-def load(path="/tmp/work/real2/daily_sr90.txt", min_n=36):
+def load(path=None, min_n=36):
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'daily_sr90.txt')
     rows = np.array([[float(v) for v in r.split(',')] for r in open(path).read().strip().split(';')])
     day, n, s, tm = rows.T
     k = n >= min_n; day, n, s, tm = day[k], n[k], s[k], tm[k]

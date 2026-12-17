@@ -1,8 +1,10 @@
 """Problem D (REAL data): Mn-54 NaI 835-keV net count rate, u' = -lambda u, u(0)=c.
 Data: Goddard et al., Data in Brief 31 (2020) 105828, Mendeley Data DOI 10.17632/tfcc3jk869.1, CC BY 4.0,
-file GM_Tl-204_29Mar2015to27June2016.csv (SHA-256 66d37177...175d1c). Daily mean counts per 20-min interval.
+file NaI_Mn-54_30Nov2014to1May2016.csv (161,713,458 bytes; SHA-256 7859032219a90d33dea3cd92af097cf3ba789dfa58af5f8c7ff3bd47c1e70aed).
+NaI(Tl) gamma spectra reduced to a daily net 835-keV rate by make_daily_mn54.py (daily_mn54.txt).
 Independent reference: T1/2 = 312.20(20) d (ENSDF, Yang & Huo, NDS 121, 1 (2014)); lambda_ref = ln2/T1/2 per year.
 """
+import os
 import numpy as np
 from scipy import stats
 from scipy.optimize import minimize_scalar, brentq
@@ -15,8 +17,9 @@ YEAR = 365.25
 T0_DAY = 0.0
 
 
-def load(path="/tmp/work/real3/daily_mn54.txt"):
+def load(path=None):
     """daily net 835-keV ROI count rate (cps): (ROI - k*sidebands)/livetime, k = 170/220."""
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'daily_mn54.txt')
     rows = np.array([[float(v) for v in r.split(',')] for r in open(path).read().strip().split(';')])
     day, n, live, roi, sb, tm = rows.T
     k = 170.0 / 220.0

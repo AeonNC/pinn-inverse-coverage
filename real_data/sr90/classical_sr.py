@@ -1,5 +1,8 @@
 import sys, json, numpy as np
-sys.path.insert(0,'/tmp/work/real2')
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'common')]   # problem module + shared net/ad/laplace
+
 from scipy import stats
 import problem_sr as pd_
 t,y,n,sdp=pd_.load()
@@ -39,4 +42,4 @@ for B in (0,):
 # time-of-first-half vs second-half
 for name,sel in (("first half",t<t.mean()),("second half",t>=t.mean())):
     ff=pd_.classical_fit(t[sel],y[sel]); print(name,"lam=%.4f se=%.4f"%(ff['lam'],ff['se']))
-json.dump(dict(lam=f['lam'],se=f['se'],wald=f['wald'],profile=f['profile'],A=f['A'],sigma_hat=float(np.sqrt(f['s2'])),mean_sd_poisson=float(np.mean(sdp)),lag1=float(r1),dw=float(dw),z=float(z),se_pois=float(se_pois),chi2red=float(chi2),block={str(k):v for k,v in out.items()}),open('/tmp/work/real2/classical_sr.json','w'),default=float)
+json.dump(dict(lam=f['lam'],se=f['se'],wald=f['wald'],profile=f['profile'],A=f['A'],sigma_hat=float(np.sqrt(f['s2'])),mean_sd_poisson=float(np.mean(sdp)),lag1=float(r1),dw=float(dw),z=float(z),se_pois=float(se_pois),chi2red=float(chi2),block={str(k):v for k,v in out.items()}),open(HERE/'classical_sr.json','w'),default=float)

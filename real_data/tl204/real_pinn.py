@@ -1,5 +1,8 @@
 import sys, json, time, warnings, numpy as np
-sys.path.insert(0,'/tmp/work/real'); warnings.filterwarnings("ignore")
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'common')]   # problem module + shared net/ad/laplace
+ warnings.filterwarnings("ignore")
 import net, laplace as lp, problem_d as pdm
 t,y,n,sd=pdm.load(); Y0=214000.0; yn=y/Y0
 rng=np.random.default_rng(np.random.SeedSequence([20261217,1]))
@@ -29,5 +32,5 @@ def laplace_at(wp,p0):
     return dict(lam=float(p100[-1]),data_rms_rel=float(np.sqrt(np.mean(e**2))),phys_rms=float(np.sqrt(np.mean(r**2))),**{k:(float(v) if not isinstance(v,int) else v) for k,v in d.items()})
 T=time.time(); out['lap_wp1']=laplace_at(1.0,p_hat); out['lap_wp1']['sec']=time.time()-T; print('lap1',out['lap_wp1'],flush=True)
 T=time.time(); out['lap_cont']=laplace_at(100.0,p_hat); out['lap_cont']['sec']=time.time()-T; print('lapC',out['lap_cont'],flush=True)
-json.dump(out,open('/tmp/work/real/real_pinn.json','w'),indent=1)
+json.dump(out,open(HERE/'real_pinn.json','w'),indent=1)
 print('done',flush=True)
