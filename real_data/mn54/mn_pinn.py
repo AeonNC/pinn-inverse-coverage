@@ -2,7 +2,7 @@ import sys, json, time, warnings, numpy as np
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'common')]   # problem module + shared net/ad/laplace
- warnings.filterwarnings("ignore")
+warnings.filterwarnings("ignore")
 import net, laplace as lp, problem_mn as pdm
 t,y,n,sd=pdm.load(); Y0=float(y[0]); yn=y/Y0
 rng=np.random.default_rng(np.random.SeedSequence([20261219,1]))
