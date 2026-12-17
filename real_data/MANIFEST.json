@@ -80,7 +80,7 @@
  "window_pinn2_mn54_peak_60.json": "e1c2bfa7d5a0da046a3d0b6e43391910b6894b2db93f765887f17be5965b843e",
  "windows.py": "93347e1d149676119f276f51164f44f59cbd1102a3ee0dc98c6b3fe743f6b054",
  "windows2.py": "08b4a944fa588e0742d9d048887cec300ce20f3002133cbf238a08ddc2d61899",
- "window_pinn2.py": "bea6d12bcbe31b3bfef74d4093fc39f36b18b693dd9679ca41a491af30f3780f",
+ "window_pinn2.py": "f590640975ec4e9336344562e974520f8c5976d484666a7a7a2fedc707118b51",
  "nai_peakfit.json": "65b2f2bc166de2999a4b1193f269265cae1d1772db0cd9b99d3a12d0e536b258",
  "_third_pass_17Dec2026": "peak-area series registered in windows.records(extra=True); nai_peakfit_analysis.py year constant for Mn-54 changed to 365.25 (small differences, e.g. Mn-54 main +2.636% -> +2.638%)"
 }

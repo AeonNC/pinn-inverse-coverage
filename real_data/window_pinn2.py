@@ -11,12 +11,13 @@ warnings.filterwarnings("ignore")
 import net, laplace as lp
 import windows as W, windows2 as W2
 
-def run(name, B=40, L=60):
+def run(name, B=40, L=60, only=None, outfile=None):
     R = W.records(extra=True); t, y, mod, year, t0, ev = R[name]; d = t * year + t0; first = d.min()
     nwin = int((d.max() - first) // L) + 1; out = []; seed0 = zlib.crc32(name.encode())
     for w in range(nwin):
         m = (d >= first + w * L) & (d < first + (w + 1) * L)
         if m.sum() < 0.8 * L: continue
+        if only is not None and w not in only: continue
         tw = t[m] - t[m].min(); yw = y[m]; yn = yw / yw[:3].mean(); n = len(tw); span = float(tw.max()) * 1.02
         bw = max(1, int(np.floor(4 * (n / 100) ** (2 / 9)))); b = max(5, 2 * bw)
         mk = lambda **kw: mod.InverseProblem(tw, yn, t_end=span, **kw)
@@ -42,7 +43,7 @@ def run(name, B=40, L=60):
         except Exception as ex:
             rec['lap'] = dict(error=str(ex))
         rec['sec'] = time.time() - T; out.append(rec); print(name, w, rec['point'], rec['deep8']['sd'], sd, '%.0fs' % rec['sec'], flush=True)
-        json.dump(out, open(HERE / ('window_pinn2_%s_%d.json' % (name, L)), 'w'), indent=1)
+        json.dump(out, open(outfile or (HERE / ('window_pinn2_%s_%d.json' % (name, L))), 'w'), indent=1)
 
 if __name__ == '__main__':
     run(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 40)
