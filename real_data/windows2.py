@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
 import windows as W
 REFS = json.load(open(HERE / 'refs.json'))
-KEY = {'tl204': 'tl204', 'sr90': 'sr90', 'mn54_fixed': 'mn54', 'mn54_tracked': 'mn54', 'co60_tracked': 'co60', 'co60_fixed': 'co60'}
+KEY = {'tl204': 'tl204', 'sr90': 'sr90', 'mn54_fixed': 'mn54', 'mn54_tracked': 'mn54', 'co60_tracked': 'co60', 'co60_fixed': 'co60', 'co60_peak': 'co60', 'mn54_peak': 'mn54'}
 YEAR_OF = {'tl204': 365.25, 'sr90': 365.25, 'mn54': 365.25, 'co60': 365.24219878}
 
 def ref(rec, which):
